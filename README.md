@@ -23,6 +23,12 @@ Perfect for digital art books, comic readers, technical manuals, portfolios, and
 - 📄 **Multiple image formats** - JPG, PNG, WebP, SVG support
 - 🔧 **Flexible configuration** - File arrays or naming patterns
 
+### 🔥 New in v1.3.0: Several Flipbooks per Page
+
+- **📚 Multiple instances** - Put several flipbooks on one page; each one's buttons, chapters and share links control only that flipbook
+- **⌨️ Keyboard follows you** - Arrow keys drive the flipbook you last clicked or tabbed into (the first one until then)
+- **⚠️ Upgrading:** controls now use classes instead of IDs. If your CSS or scripts target `#prev-btn`, `#next-btn`, `#page-input`, `#page-display`, `#single-page-btn` or `#dual-page-btn`, switch to the same names as classes (`.prev-btn`, …)
+
 ### 🔥 New in v1.2.0: Mobile Enhancements
 
 - **📱 Mobile Fullscreen Fallback** - Custom overlay when native fullscreen isn't available
@@ -49,7 +55,7 @@ npm install image-flipbook
 Or with version pinning (recommended for production):
 
 ```html
-<script src="https://unpkg.com/image-flipbook@1.2.1/dist/image-flipbook.min.js"></script>
+<script src="https://unpkg.com/image-flipbook@1.3.0/dist/image-flipbook.min.js"></script>
 ```
 
 ### Basic Usage
@@ -192,6 +198,8 @@ Override any styles by targeting the CSS classes:
 }
 ```
 
+Controls have these classes, scoped to each flipbook: `.prev-btn`, `.next-btn`, `.page-input`, `.page-display`, `.single-page-btn`, `.dual-page-btn`, `.chapter-btn`, `.share-twitter-btn`, `.share-reddit-btn`.
+
 ## ⌨️ Keyboard Controls
 
 | Key | Action |
@@ -201,6 +209,8 @@ Override any styles by targeting the CSS classes:
 | `Home` | First page |
 | `End` | Last page |
 | `F` | Toggle fullscreen |
+
+With several flipbooks on a page, keys go to the one you last clicked or tabbed into.
 
 ## 🌐 Browser Support
 
@@ -268,6 +278,9 @@ npm run dev
 
 # Build distribution files
 npm run build
+
+# Check the built files load (also runs in CI and before npm publish)
+npm test
 ```
 
 ## ❓ Troubleshooting
