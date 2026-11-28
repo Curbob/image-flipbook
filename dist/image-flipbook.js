@@ -2,7 +2,7 @@
  * ImageFlipbook - Zero-dependency JavaScript library for smooth image sequence viewing
  * with fullscreen navigation and mobile enhancements
  * 
- * @version 1.2.0
+ * @version 1.2.1
  * @author Rich Curry (Curbob)
  * @license MIT
  */
