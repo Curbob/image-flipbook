@@ -2,22 +2,46 @@
 
 const fs = require('fs');
 const path = require('path');
+const esbuild = require('esbuild');
 const { minify } = require('terser');
 
-const srcDir = path.join(__dirname, '..', 'src');
-const distDir = path.join(__dirname, '..', 'dist');
+const root = path.join(__dirname, '..');
+const distDir = path.join(root, 'dist');
 
-async function build() {
-    if (!fs.existsSync(distDir)) {
-        fs.mkdirSync(distDir);
-    }
+// The source is an ES module that imports page-flip. The dist files bundle it
+// into one script that works with a plain <script> tag (window.ImageFlipbook),
+// CommonJS (require) and AMD.
+const footer = `
+var ImageFlipbook = __ImageFlipbookModule.default;
+if (typeof module === 'object' && module.exports) {
+    module.exports = ImageFlipbook;
+} else if (typeof define === 'function' && define.amd) {
+    define(function () { return ImageFlipbook; });
+} else if (typeof window !== 'undefined') {
+    window.ImageFlipbook = ImageFlipbook;
+}`;
 
-    const sourceFile = path.join(srcDir, 'image-flipbook.js');
-    const sourceCode = fs.readFileSync(sourceFile, 'utf8');
+// Returns the bundled and minified code without writing files (also used by the tests).
+async function bundle() {
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    const banner = `/*! ImageFlipbook v${pkg.version} | MIT | includes page-flip (MIT, Nodlik) */`;
 
-    // terser parses the code, so strings like 'https://' are left intact.
-    // keep_classnames keeps the ImageFlipbook name for stack traces and instanceof checks.
-    const result = await minify(sourceCode, {
+    const result = await esbuild.build({
+        entryPoints: [path.join(root, 'src', 'image-flipbook.js')],
+        bundle: true,
+        format: 'iife',
+        globalName: '__ImageFlipbookModule',
+        target: ['es2018'],
+        keepNames: true,
+        legalComments: 'none',
+        banner: { js: banner },
+        footer: { js: footer },
+        write: false,
+        logLevel: 'warning'
+    });
+    const bundled = result.outputFiles[0].text;
+
+    const minified = await minify(bundled, {
         ecma: 2018,
         compress: true,
         mangle: true,
@@ -25,16 +49,27 @@ async function build() {
         format: { comments: /^!/ }
     });
 
-    fs.writeFileSync(path.join(distDir, 'image-flipbook.min.js'), result.code);
-    fs.writeFileSync(path.join(distDir, 'image-flipbook.js'), sourceCode);
+    return { bundled, minified: minified.code };
+}
+
+async function build() {
+    if (!fs.existsSync(distDir)) fs.mkdirSync(distDir);
+    const { bundled, minified } = await bundle();
+
+    fs.writeFileSync(path.join(distDir, 'image-flipbook.js'), bundled);
+    fs.writeFileSync(path.join(distDir, 'image-flipbook.min.js'), minified);
 
     console.log('✅ Build complete!');
-    console.log(`📄 Source: ${Math.round(sourceCode.length / 1024)} KB`);
-    console.log(`📦 Minified: ${Math.round(result.code.length / 1024)} KB`);
+    console.log(`📄 Bundled: ${Math.round(bundled.length / 1024)} KB`);
+    console.log(`📦 Minified: ${Math.round(minified.length / 1024)} KB`);
     console.log(`📁 Files created in: ${distDir}`);
 }
 
-build().catch(err => {
-    console.error('❌ Build failed:', err);
-    process.exit(1);
-});
+module.exports = { bundle };
+
+if (require.main === module) {
+    build().catch(err => {
+        console.error('❌ Build failed:', err);
+        process.exit(1);
+    });
+}
