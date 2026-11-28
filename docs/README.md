@@ -17,6 +17,7 @@ Zero-dependency vanilla JS library for paging through image sequences (single/du
 | # | Decision | Status |
 |---|---|---|
 | [0001](decisions/0001-minify-with-terser.md) | Minify with terser instead of a regex minifier | accepted |
+| [0002](decisions/0002-scope-dom-to-each-instance.md) | Scope DOM lookups and keyboard to each flipbook instance | accepted |
 
 ## API notes
 - No external services. Social sharing opens Twitter/Reddit intent URLs in a new window.

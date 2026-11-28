@@ -73,27 +73,27 @@ class ImageFlipbook {
                 </div>
                 
                 <div class="flipbook-viewer">
-                    <div class="page-display" id="page-display">
+                    <div class="page-display">
                         <div class="loading">Loading...</div>
                     </div>
                 </div>
                 
                 <div class="flipbook-controls">
                     <div class="nav-controls">
-                        <button class="nav-button" id="prev-btn">← Prev</button>
+                        <button class="nav-button prev-btn">← Prev</button>
                         
                         <span class="page-info">
-                            Page <input type="number" id="page-input" min="1" max="${this.totalPages}" value="${this.currentPage}"> 
+                            Page <input type="number" class="page-input" min="1" max="${this.totalPages}" value="${this.currentPage}"> 
                             of ${this.totalPages}
                         </span>
                         
-                        <button class="nav-button" id="next-btn">Next →</button>
+                        <button class="nav-button next-btn">Next →</button>
                         
                         ${this.config.allowDualPage ? `
                         <div class="page-mode-toggle" title="Choose your reading view">
                             <span class="toggle-label">View:</span>
-                            <button class="toggle-btn ${this.pageMode === 'single' ? 'active' : ''}" id="single-page-btn">1 Page</button>
-                            <button class="toggle-btn ${this.pageMode === 'dual' ? 'active' : ''}" id="dual-page-btn">2 Pages</button>
+                            <button class="toggle-btn single-page-btn ${this.pageMode === 'single' ? 'active' : ''}">1 Page</button>
+                            <button class="toggle-btn dual-page-btn ${this.pageMode === 'dual' ? 'active' : ''}">2 Pages</button>
                         </div>
                         ` : ''}
                     </div>
@@ -107,11 +107,16 @@ class ImageFlipbook {
         this.injectCSS();
     }
     
+    // Find an element inside this flipbook only, so several flipbooks can share a page.
+    $(selector) {
+        return this.container.querySelector(selector);
+    }
+
     renderChapters() {
         if (!this.config.chapters.length) return '';
         
         const chapters = this.config.chapters.map(chapter => 
-            `<button class="nav-button chapter-btn" onclick="window.flipbook.goToPage(${chapter.page})">
+            `<button class="nav-button chapter-btn" data-page="${chapter.page}">
                 ${chapter.icon || ''} ${chapter.name}
             </button>`
         ).join('');
@@ -124,8 +129,8 @@ class ImageFlipbook {
         
         return `
             <div class="social-buttons" style="margin-top: 10px;">
-                <button class="social-btn" onclick="window.flipbook.shareToTwitter()">Share 🐦</button>
-                <button class="social-btn" onclick="window.flipbook.shareToReddit()">Reddit 🔗</button>
+                <button class="social-btn share-twitter-btn">Share 🐦</button>
+                <button class="social-btn share-reddit-btn">Reddit 🔗</button>
             </div>
         `;
     }
@@ -233,7 +238,7 @@ class ImageFlipbook {
     loadPage(pageNum) {
         if (pageNum < 1 || pageNum > this.totalPages) return;
         
-        const display = document.getElementById('page-display');
+        const display = this.$('.page-display');
         
         if (this.pageMode === 'single' || pageNum === 1) {
             // Single page mode or cover page
@@ -245,7 +250,7 @@ class ImageFlipbook {
         
         // Update mobile fullscreen if active
         if (this._mobileFullscreen) {
-            const overlay = document.getElementById('mobile-fullscreen-overlay');
+            const overlay = this._overlay;
             if (overlay) {
                 if (this.pageMode === 'single' || pageNum === 1) {
                     this.updateFullscreenPage(pageNum, overlay);
@@ -493,7 +498,7 @@ class ImageFlipbook {
         if (fullscreenElement) {
             // Stay in fullscreen and update content
             this.currentPage = pageNum;
-            const pageInput = document.getElementById('page-input');
+            const pageInput = this.$('.page-input');
             if (pageInput) {
                 pageInput.value = pageNum;
             }
@@ -591,7 +596,7 @@ class ImageFlipbook {
     }
     
     toggleFullscreen() {
-        const pageContainer = document.querySelector('.page-container');
+        const pageContainer = this.$('.page-container');
         if (!pageContainer) return;
         
         if (!document.fullscreenElement && !this._mobileFullscreen) {
@@ -623,7 +628,7 @@ class ImageFlipbook {
     }
 
     enterMobileFullscreen() {
-        if (document.getElementById('mobile-fullscreen-overlay')) return;
+        if (this._overlay) return;
         
         const overlay = document.createElement('div');
         overlay.id = 'mobile-fullscreen-overlay';
@@ -641,7 +646,7 @@ class ImageFlipbook {
         `;
         
         // Clone current page content
-        const pageContainer = document.querySelector('.page-container');
+        const pageContainer = this.$('.page-container');
         if (pageContainer) {
             const clonedContent = pageContainer.cloneNode(true);
             
@@ -683,15 +688,17 @@ class ImageFlipbook {
         
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
+        this._overlay = overlay;
         
         // Mark as mobile fullscreen
         this._mobileFullscreen = true;
     }
 
     exitMobileFullscreen() {
-        const overlay = document.getElementById('mobile-fullscreen-overlay');
+        const overlay = this._overlay;
         if (overlay) {
             overlay.remove();
+            this._overlay = null;
             document.body.style.overflow = '';
             this._mobileFullscreen = false;
         }
@@ -808,9 +815,9 @@ class ImageFlipbook {
     }
     
     updateControls() {
-        const prevBtn = document.getElementById('prev-btn');
-        const nextBtn = document.getElementById('next-btn');
-        const pageInput = document.getElementById('page-input');
+        const prevBtn = this.$('.prev-btn');
+        const nextBtn = this.$('.next-btn');
+        const pageInput = this.$('.page-input');
         
         if (prevBtn) prevBtn.disabled = (this.currentPage <= 1);
         if (nextBtn) nextBtn.disabled = (this.currentPage >= this.totalPages);
@@ -819,20 +826,35 @@ class ImageFlipbook {
     
     bindEvents() {
         // Navigation buttons
-        document.getElementById('prev-btn')?.addEventListener('click', () => this.prevPage());
-        document.getElementById('next-btn')?.addEventListener('click', () => this.nextPage());
+        this.$('.prev-btn')?.addEventListener('click', () => this.prevPage());
+        this.$('.next-btn')?.addEventListener('click', () => this.nextPage());
         
         // Page mode toggle buttons
-        document.getElementById('single-page-btn')?.addEventListener('click', () => this.setPageMode('single'));
-        document.getElementById('dual-page-btn')?.addEventListener('click', () => this.setPageMode('dual'));
+        this.$('.single-page-btn')?.addEventListener('click', () => this.setPageMode('single'));
+        this.$('.dual-page-btn')?.addEventListener('click', () => this.setPageMode('dual'));
         
         // Page input
-        document.getElementById('page-input')?.addEventListener('change', (e) => {
+        this.$('.page-input')?.addEventListener('change', (e) => {
             this.goToPage(e.target.value);
         });
         
+        // Chapter and share buttons
+        this.container.querySelectorAll('.chapter-btn').forEach(btn => {
+            btn.addEventListener('click', () => this.goToPage(Number(btn.dataset.page)));
+        });
+        this.$('.share-twitter-btn')?.addEventListener('click', () => this.shareToTwitter());
+        this.$('.share-reddit-btn')?.addEventListener('click', () => this.shareToReddit());
+        
+        // With several flipbooks on a page, the keyboard drives the one used last
+        // (the first one created until the user clicks or tabs into another).
+        if (!ImageFlipbook.activeInstance) ImageFlipbook.activeInstance = this;
+        const activate = () => { ImageFlipbook.activeInstance = this; };
+        this.container.addEventListener('pointerdown', activate);
+        this.container.addEventListener('focusin', activate);
+        
         // Keyboard navigation
         document.addEventListener('keydown', (e) => {
+            if (ImageFlipbook.activeInstance !== this) return;
             if (e.target.tagName === 'INPUT') return;
             
             switch(e.key) {
@@ -867,7 +889,8 @@ class ImageFlipbook {
         document.addEventListener('mozfullscreenchange', () => this.handleFullscreenChange());
         document.addEventListener('msfullscreenchange', () => this.handleFullscreenChange());
         
-        // Global reference for chapter buttons
+        // Kept for backward compatibility: pages may call window.flipbook directly.
+        // The library itself no longer uses it. With several flipbooks it is the last one created.
         window.flipbook = this;
     }
     
@@ -927,8 +950,8 @@ class ImageFlipbook {
         this.savePageMode();
         
         // Update button states
-        const singleBtn = document.getElementById('single-page-btn');
-        const dualBtn = document.getElementById('dual-page-btn');
+        const singleBtn = this.$('.single-page-btn');
+        const dualBtn = this.$('.dual-page-btn');
         
         if (singleBtn && dualBtn) {
             singleBtn.classList.toggle('active', mode === 'single');
@@ -1181,7 +1204,7 @@ class ImageFlipbook {
                 font-weight: bold;
             }
             
-            #page-input {
+            .page-input {
                 width: 60px;
                 text-align: center;
                 border: 1px solid #ccc;
@@ -1255,7 +1278,7 @@ class ImageFlipbook {
                 }
                 
                 /* Page input field */
-                #page-input {
+                .page-input {
                     font-size: 16px;
                     padding: 12px 8px;
                     min-height: 44px;
