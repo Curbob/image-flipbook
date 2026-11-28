@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>v2 manual test: two books, PDF and images</title>
+    <style>
+        body { margin: 0; padding: 16px; font-family: Arial, sans-serif; background: #eee; }
+        h2 { text-align: center; margin: 8px 0; }
+        p.note { text-align: center; color: #555; margin: 0 0 12px; }
+    </style>
+</head>
+<body>
+    <h2>Two flipbooks on one page</h2>
+    <p class="note">A: images with the page curl. B: the sample PDF with page turning off and right-click blocked.
+        Arrow keys drive the book you last clicked.</p>
+
+    <div id="book-a"></div>
+    <div id="book-b"></div>
+
+    <script src="../../dist/image-flipbook.js"></script>
+    <script>
+        window.bookA = new ImageFlipbook({
+            container: '#book-a',
+            title: 'A: images, curl',
+            pagePattern: '../../pages/page-{##}.png',
+            totalPages: 12,
+            maxHeight: 420,
+            chapters: [{ name: 'A-end', page: 12 }]
+        });
+
+        window.bookB = new ImageFlipbook({
+            container: '#book-b',
+            title: 'B: PDF, no animation',
+            pdf: '../../examples/sample.pdf',
+            pageTurn: 'none',
+            preventRightClick: true,
+            maxHeight: 420,
+            chapters: [{ name: 'B-mid', page: 6 }]
+        });
+    </script>
+</body>
+</html>

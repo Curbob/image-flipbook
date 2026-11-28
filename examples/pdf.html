@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImageFlipbook - PDF Example</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        .example-header { text-align: center; margin-bottom: 10px; }
+        pre {
+            max-width: 700px;
+            margin: 10px auto 20px;
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 12px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="example-header">
+        <h2>PDF Example</h2>
+        <p>A 10-page PDF shown as a book. PDF.js loads on demand; the page count comes from the file.</p>
+    </div>
+    <pre><code>new ImageFlipbook({
+    container: '#pdf-book',
+    title: 'The Sacred Texts of Code',
+    pdf: 'sample.pdf'
+});</code></pre>
+
+    <div id="pdf-book"></div>
+
+    <script src="../dist/image-flipbook.js"></script>
+    <script>
+        const flipbook = new ImageFlipbook({
+            container: '#pdf-book',
+            title: 'The Sacred Texts of Code',
+            pdf: 'sample.pdf',
+            chapters: [
+                { name: 'Cover', page: 1, icon: '📖' },
+                { name: 'Middle', page: 5, icon: '📄' },
+                { name: 'End', page: 10, icon: '🔚' }
+            ]
+        });
+    </script>
+</body>
+</html>
