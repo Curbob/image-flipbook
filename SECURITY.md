@@ -1,6 +1,6 @@
 # 🔒 ImageFlipbook Security Guide
 
-ImageFlipbook v1.1.1+ includes built-in security features for safe online deployment.
+ImageFlipbook includes opt-in security features for safe online deployment. Your site's own Content Security Policy stays under your control (see below).
 
 ## 🛡️ Built-in Security Features
 
@@ -35,15 +35,23 @@ const flipbook = new ImageFlipbook({
 ## 🌐 Online Deployment Security
 
 ### Content Security Policy
-ImageFlipbook automatically adds CSP headers if none exist:
-```html
-<meta http-equiv="Content-Security-Policy" content="
-    default-src 'self'; 
-    img-src 'self' data: https:; 
-    script-src 'self' 'unsafe-inline'; 
-    style-src 'self' 'unsafe-inline'; 
-    object-src 'none';">
+Since v2.0.0, ImageFlipbook **does not add a Content Security Policy** to your page. A library can't know which scripts, APIs and services your site needs, and a policy injected by script can only make things stricter, which broke CDNs, analytics and PDF.js. Set your own policy with an HTTP header (preferred) or a `<meta>` tag in your HTML.
+
+A starting point that works with ImageFlipbook:
 ```
+Content-Security-Policy:
+    default-src 'self';
+    img-src 'self' data: blob: https:;
+    script-src 'self' https://cdn.jsdelivr.net;
+    worker-src 'self' blob:;
+    connect-src 'self' https://cdn.jsdelivr.net;
+    style-src 'self' 'unsafe-inline';
+    object-src 'none';
+```
+- `style-src 'unsafe-inline'`: the flipbook injects its stylesheet and sets inline styles while turning pages.
+- `img-src blob:`: PDF pages are shown as `blob:` images.
+- `script-src`, `worker-src` and `connect-src` for jsDelivr: only needed for PDFs when PDF.js comes from the CDN. If you host PDF.js yourself (`pdfjsSrc`, `pdfjsWorkerSrc`), drop the jsDelivr entries.
+- Add the hosts of any images, PDFs or other services your page uses.
 
 ### Referrer Policy
 Automatically adds referrer policy for privacy:
@@ -127,11 +135,11 @@ Found a security issue? Please report it responsibly:
 ## 📊 Security Score: 9/10
 
 ImageFlipbook is designed with security as a priority:
-- ✅ Zero dependencies (no supply chain attacks)
+- ✅ One small runtime dependency (page-flip, pinned to an exact version and bundled into dist); PDF.js loads only for PDF books, from a pinned version
 - ✅ XSS protection through safe DOM manipulation
 - ✅ Input validation and sanitization  
 - ✅ HTTPS enforcement options
-- ✅ CSP and referrer policy automation
+- ✅ Referrer policy set if your page has none; your own CSP is left alone (see above)
 - ✅ Local path preference for maximum security
 
 ---

@@ -6,15 +6,18 @@
 [![Downloads](https://img.shields.io/npm/dm/image-flipbook.svg)](https://www.npmjs.com/package/image-flipbook)
 [![GitHub Stars](https://img.shields.io/github/stars/curbob/image-flipbook.svg?style=social)](https://github.com/curbob/image-flipbook)
 
-**Zero-dependency JavaScript library for smooth image sequence viewing with fullscreen navigation.**
+**Turn a set of images or a PDF into a book with realistic page-curl turns.**
 
-Perfect for digital art books, comic readers, technical manuals, portfolios, and any content where you need elegant page-by-page image navigation.
+Perfect for digital art books, comic readers, magazines, technical manuals, portfolios, and any content that reads best page by page.
 
 ## ✨ Features
 
-- 🚀 **Zero dependencies** - Pure vanilla JavaScript
-- 📱 **Enhanced mobile support** - Touch gestures, swipe navigation, mobile fullscreen fallback
-- 🖼️ **Smooth fullscreen navigation** - Seamless page transitions without flickering
+- 📖 **Looks like a book** - Pages meet at a spine with a crease, the cover sits on the right, page shadows
+- 🍃 **Realistic page curl** - Drag a corner, swipe, click or use the keyboard; can be switched off
+- 📄 **PDF support** - Point it at a PDF; pages are drawn on demand with PDF.js
+- 📦 **One script** - ~75 KB minified, ~18 KB gzipped, including [page-flip](https://github.com/Nodlik/StPageFlip)
+- 📱 **Mobile support** - Touch and swipe, one page at a time on phones, fullscreen overlay fallback
+- 🖼️ **Fullscreen** - The book grows to fill the screen, with side arrows
 - 👆 **Touch-friendly controls** - 44px minimum touch targets, intuitive mobile navigation
 - ⌨️ **Keyboard support** - Arrow keys, spacebar, F for fullscreen
 - 🎨 **Customizable themes** - Built-in themes + full CSS customization
@@ -22,6 +25,19 @@ Perfect for digital art books, comic readers, technical manuals, portfolios, and
 - 🌐 **Social sharing** - Built-in Twitter and Reddit sharing
 - 📄 **Multiple image formats** - JPG, PNG, WebP, SVG support
 - 🔧 **Flexible configuration** - File arrays or naming patterns
+
+### 🔥 New in v2.0.0: A Real Book, and PDFs
+
+- **🍃 Page curl** - Pages turn like paper (`pageTurn: 'curl'`), powered by [page-flip](https://github.com/Nodlik/StPageFlip). Turns off automatically when the reader's system asks for reduced motion
+- **📖 Book look** - Spine crease, cover alone on the right, page-block shadow (`bookStyle: false` for a plain look)
+- **📄 PDFs** - `pdf: 'book.pdf'`; page count and page size come from the file
+- **🖥️ One fullscreen path** - Fullscreen enlarges the same book (no more separate fullscreen code)
+- **⚠️ Upgrading from 1.x:**
+  - The library **no longer adds a Content Security Policy** to your page. Set your own if you want one; see [SECURITY.md](SECURITY.md).
+  - Pages are laid out by page-flip, so the page area's markup changed. `.page-display` and `.page-image` still exist; `.page-container`, `.single-page`, `.dual-page` and the `#mobile-fullscreen-overlay` element are gone.
+  - Every book uses one page size (from the first page, or `pageSize`). Pages with a different shape are letterboxed.
+  - Two-page view pairs pages like a printed book: cover alone on the right, then 2–3, 4–5, …
+  - Phones (narrower than 600px for the book) always show one page at a time.
 
 ### 🔥 New in v1.3.0: Several Flipbooks per Page
 
@@ -55,7 +71,7 @@ npm install image-flipbook
 Or with version pinning (recommended for production):
 
 ```html
-<script src="https://unpkg.com/image-flipbook@1.3.0/dist/image-flipbook.min.js"></script>
+<script src="https://unpkg.com/image-flipbook@2.0.0/dist/image-flipbook.min.js"></script>
 ```
 
 ### Basic Usage
@@ -155,6 +171,37 @@ const manuscript = new ImageFlipbook({
 | `chapterPosition` | string | `'bottom'` | Chapter position |
 | `fullscreenEnabled` | boolean | `true` | Enable fullscreen viewing |
 | `socialSharing` | boolean | `false` | Show social share buttons |
+| `allowDualPage` | boolean | `true` | Offer the two-page view (with a 1 Page / 2 Pages toggle) |
+| `imageFit` | string | `'contain'` | How images fill a page: `'contain'`, `'cover'` or `'fill'` |
+| `pdf` | string | `null` | URL of a PDF to show instead of `pages`/`pagePattern` |
+| `pageTurn` | string | `'auto'` | `'auto'` (curl unless the system asks for reduced motion), `'curl'`, or `'none'` |
+| `flipDuration` | number | `800` | Page-turn animation length in ms |
+| `bookStyle` | boolean | `true` | Spine crease and page shadow |
+| `pageSize` | object | first page | `{ width, height }` to set the page shape yourself |
+| `maxHeight` | number | 75% of window | Book height in px in normal view |
+| `onPageChange` | function | `null` | Called as `onPageChange(pageNumber, flipbook)` after each turn |
+| `pdfjsLib` | object | `null` | Your own PDF.js module (skips the CDN) |
+| `pdfjsSrc` / `pdfjsWorkerSrc` | string | jsDelivr | Where to load PDF.js from |
+| `enforceHTTPS` | boolean | `true` | Upgrade `http://` page URLs on HTTPS sites |
+| `validateImageSources` / `allowedDomains` | boolean / Array | `false` / `[]` | Only allow page URLs from listed domains |
+| `preventRightClick` | boolean | `false` | Block the context menu and dragging on pages |
+
+### PDFs
+
+```javascript
+const book = new ImageFlipbook({
+    container: '#book',
+    title: 'My Magazine',
+    pdf: 'magazine.pdf'
+});
+
+await book.ready; // optional: resolves when the first pages are on screen
+```
+
+- **PDF.js** (Mozilla) is loaded from jsDelivr the first time a flipbook gets a PDF, so image-only pages never download it. To host it yourself, set `pdfjsSrc` and `pdfjsWorkerSrc`, or pass `pdfjsLib` if you already import `pdfjs-dist`.
+- Pages are drawn for the current spread and its neighbours, sharp for the screen's resolution. Pages far away are released to save memory.
+- The PDF must come from your own site or from a server that sends CORS headers.
+- Pages are shown as pictures: text can't be selected and links inside the PDF aren't clickable. Password-protected PDFs aren't supported.
 
 ### Chapter Configuration
 
@@ -209,6 +256,7 @@ Controls have these classes, scoped to each flipbook: `.prev-btn`, `.next-btn`, 
 | `Home` | First page |
 | `End` | Last page |
 | `F` | Toggle fullscreen |
+| `Esc` | Close the fullscreen overlay |
 
 With several flipbooks on a page, keys go to the one you last clicked or tabbed into.
 
@@ -224,9 +272,10 @@ With several flipbooks on a page, keys go to the one you last clicked or tabbed 
 ## 📱 Mobile Support
 
 Fully responsive with touch-friendly controls:
-- Touch-optimized button sizes
-- Responsive layout
-- Mobile-friendly navigation
+- Swipe or drag a page corner to turn
+- One page at a time on narrow screens
+- 44px minimum touch targets
+- Fullscreen overlay when the browser has no Fullscreen API (e.g. iPhone)
 
 ## 🔧 Methods
 
@@ -236,14 +285,24 @@ const flipbook = new ImageFlipbook(options);
 // Navigation
 flipbook.nextPage();
 flipbook.prevPage();
-flipbook.goToPage(pageNumber);
+flipbook.goToPage(pageNumber);  // turns with the curl animation
+flipbook.loadPage(pageNumber);  // jumps without animation
 
-// Fullscreen
+// View
+flipbook.setPageMode('single'); // or 'dual'
 flipbook.toggleFullscreen();
+
+// State
+flipbook.currentPage;           // first page of the visible spread
+flipbook.totalPages;
+await flipbook.ready;           // resolves once pages are on screen
 
 // Social
 flipbook.shareToTwitter();
 flipbook.shareToReddit();
+
+// Remove the flipbook and its listeners
+flipbook.destroy();
 ```
 
 ## 🎯 Use Cases
@@ -287,7 +346,12 @@ npm test
 
 ### Fullscreen not working
 - **HTTPS required**: Fullscreen API requires HTTPS in production
-- **Mobile Safari**: Uses custom overlay fallback automatically
+- **Mobile Safari / embedded web views**: The flipbook uses its overlay automatically when real fullscreen is refused or doesn't start within a second
+
+### PDF not loading
+- **CORS**: The PDF must be on your site or on a server that allows cross-origin requests
+- **Your Content Security Policy**: If your site sets one, allow the PDF.js script and worker (see [SECURITY.md](SECURITY.md)), or host PDF.js yourself with `pdfjsSrc`/`pdfjsWorkerSrc`
+- **Error message in the book**: The message says whether PDF.js or the PDF itself failed to load
 
 ### Images not loading
 - **Check file paths**: Ensure image paths are correct relative to your HTML file
