@@ -93,12 +93,12 @@
         <div id="flipbook-container"></div>
     </div>
 
-    <script src="dist/image-flipbook.min.js"></script>
+    <script src="../../dist/image-flipbook.min.js"></script>
     <script>
         // Test with some sample images
         const flipbook = new ImageFlipbook({
             container: '#flipbook-container',
-            pagePattern: 'pages/page-{page}.png',
+            pagePattern: '../../pages/page-{##}.png',
             totalPages: 10,
             startPage: 1,
             title: 'Mobile Test Book v1.2.0',
