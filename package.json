@@ -13,7 +13,8 @@
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "node scripts/serve.js",
-    "test": "node scripts/test.js"
+    "test": "node scripts/test.js",
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
     "flipbook",
@@ -42,5 +43,8 @@
     "> 1%",
     "last 2 versions",
     "not dead"
-  ]
+  ],
+  "devDependencies": {
+    "terser": "^5.51.4"
+  }
 }
