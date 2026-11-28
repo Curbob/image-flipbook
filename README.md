@@ -49,7 +49,7 @@ npm install image-flipbook
 Or with version pinning (recommended for production):
 
 ```html
-<script src="https://unpkg.com/image-flipbook@1.2.0/dist/image-flipbook.min.js"></script>
+<script src="https://unpkg.com/image-flipbook@1.2.1/dist/image-flipbook.min.js"></script>
 ```
 
 ### Basic Usage
