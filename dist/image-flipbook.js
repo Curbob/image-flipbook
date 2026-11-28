@@ -380,6 +380,8 @@ class ImageFlipbook {
         img.src = imagePath;
     }
     
+    // Used for native fullscreen and the mobile overlay. In the overlay it fills only the
+    // .page-container, so the close and arrow buttons survive.
     updateFullscreenDualPage(pageNum, fullscreenElement) {
         const leftPagePath = this.getPagePath(pageNum);
         const rightPagePath = pageNum < this.totalPages ? this.getPagePath(pageNum + 1) : null;
@@ -400,7 +402,7 @@ class ImageFlipbook {
             loadedCount++;
             if (loadedCount === totalImages) {
                 const rightImageHtml = rightImg ? `
-                    <img class="page-image right-page" src="${rightPagePath}" alt="Page ${pageNum + 1}" style="
+                    <img src="${rightPagePath}" alt="Page ${pageNum + 1}" style="
                         max-width: 48vw;
                         max-height: 100vh;
                         object-fit: ${this.config.imageFit};
@@ -417,7 +419,7 @@ class ImageFlipbook {
                         background: black;
                         gap: 2vw;
                     ">
-                        <img class="page-image left-page" src="${leftPagePath}" alt="Page ${pageNum}" style="
+                        <img src="${leftPagePath}" alt="Page ${pageNum}" style="
                             max-width: 48vw;
                             max-height: 100vh;
                             object-fit: ${this.config.imageFit};
@@ -540,61 +542,6 @@ class ImageFlipbook {
         img.src = imagePath;
     }
     
-    updateFullscreenDualPage(pageNum, fullscreenElement) {
-        const leftPagePath = this.getPagePath(pageNum);
-        const rightPagePath = pageNum < this.totalPages ? this.getPagePath(pageNum + 1) : null;
-        
-        // Show loading state
-        fullscreenElement.innerHTML = '<div style="color: white; font-size: 2em; text-align: center;">Loading...</div>';
-        
-        const leftImg = new Image();
-        const rightImg = rightPagePath ? new Image() : null;
-        let loadedCount = 0;
-        const totalImages = rightImg ? 2 : 1;
-        
-        const onImageLoad = () => {
-            loadedCount++;
-            if (loadedCount === totalImages) {
-                const rightImageHtml = rightImg ? 
-                    `<img src="${rightPagePath}" alt="Page ${pageNum + 1}" style="
-                        max-width: 48vw; 
-                        max-height: 100vh; 
-                        object-fit: ${this.config.imageFit};
-                        margin: 0 1vw;
-                    ">` : '';
-                
-                fullscreenElement.innerHTML = `
-                    <div style="
-                        display: flex; 
-                        justify-content: center; 
-                        align-items: center; 
-                        height: 100vh; 
-                        background: black;
-                        gap: 2vw;
-                    ">
-                        <img src="${leftPagePath}" alt="Page ${pageNum}" style="
-                            max-width: 48vw; 
-                            max-height: 100vh; 
-                            object-fit: ${this.config.imageFit};
-                            margin: 0 1vw;
-                        ">
-                        ${rightImageHtml}
-                    </div>
-                `;
-            }
-        };
-        
-        leftImg.onload = onImageLoad;
-        leftImg.onerror = onImageLoad; // Continue even if left image fails
-        leftImg.src = leftPagePath;
-        
-        if (rightImg) {
-            rightImg.onload = onImageLoad;
-            rightImg.onerror = onImageLoad; // Continue even if right image fails  
-            rightImg.src = rightPagePath;
-        }
-    }
-    
     toggleFullscreen() {
         const pageContainer = this.$('.page-container');
         if (!pageContainer) return;
@@ -652,7 +599,8 @@ class ImageFlipbook {
             
             // Update the fullscreen display
             setTimeout(() => {
-                if (this.pageMode === '2-pages' && this.config.allowDualPage) {
+                // Same rule as loadPage: dual view, except the cover (page 1) shows alone
+                if (this.pageMode === 'dual' && this.currentPage > 1) {
                     this.updateFullscreenDualPage(this.currentPage, overlay);
                 } else {
                     this.updateFullscreenPage(this.currentPage, overlay);

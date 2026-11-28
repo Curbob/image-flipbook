@@ -56,6 +56,16 @@ check('minified build keeps URL strings intact', () => {
     }
 });
 
+// A second method with the same name silently replaces the first in a class.
+check('no class method is defined twice', () => {
+    const counts = {};
+    for (const [, name] of read('src/image-flipbook.js').matchAll(/^    ([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/gm)) {
+        counts[name] = (counts[name] || 0) + 1;
+    }
+    const dupes = Object.keys(counts).filter(name => counts[name] > 1);
+    assert.deepStrictEqual(dupes, [], `defined more than once: ${dupes.join(', ')}`);
+});
+
 check('dist/image-flipbook.js matches src (run npm run build)', () => {
     assert.ok(read('dist/image-flipbook.js') === read('src/image-flipbook.js'), 'dist is out of date');
 });
