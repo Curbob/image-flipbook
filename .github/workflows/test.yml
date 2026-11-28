@@ -1,0 +1,39 @@
+name: Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [ 22.x, 24.x ]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test committed build
+        run: npm test
+
+      # Rebuild and fail if the committed dist/ differs, so a src change
+      # can't be merged without running `npm run build`.
+      - name: Check dist/ is up to date
+        run: |
+          npm run build
+          git diff --exit-code dist/ || { echo "::error::dist/ is out of date. Run 'npm run build' and commit the result."; exit 1; }

@@ -11,6 +11,8 @@ Zero-dependency vanilla JS library for paging through image sequences (single/du
 
 **Stack:** single ES2018 class in `src/image-flipbook.js`, built to `dist/` by `scripts/build.js`. No runtime dependencies; dev dependencies only.
 
+**CI:** `.github/workflows/test.yml` runs `npm test` on Node 22 and 24 for every PR and push to `main`, then rebuilds and fails if the committed `dist/` differs. `pages.yml` deploys the repo root to GitHub Pages on push to `main`. `prepublishOnly` also runs build + test before `npm publish`.
+
 ## Decisions
 | # | Decision | Status |
 |---|---|---|
