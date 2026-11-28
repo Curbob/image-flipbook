@@ -8,7 +8,7 @@
 <body>
     <div id="sacred-text-container"></div>
 
-    <script src="src/image-flipbook.js"></script>
+    <script src="../../src/image-flipbook.js"></script>
     <script>
         console.log('📜 Loading Sacred Texts with v1.1.0 dual-page mode...');
         
@@ -17,7 +17,7 @@
         const pages = [];
         for (let i = 1; i <= 68; i++) {
             const pageNum = i.toString().padStart(2, '0');
-            pages.push(`pages/page-${pageNum}.png`);
+            pages.push(`../../pages/page-${pageNum}.png`);
         }
         
         const sacredText = new ImageFlipbook({
